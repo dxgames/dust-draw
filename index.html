@@ -3,125 +3,114 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>DUST & DRAW</title>
+<title>DUST &amp; DRAW</title>
 
 <meta property="og:title" content="DUST & DRAW - Un Duelo Rápido">
 <meta property="og:description" content="¡Sé el vaquero más rápido del Oeste! Un juego de reflejos para navegador.">
-<meta property="og:image" content="https://i.postimg.cc/G29G0wmK/previsualizacion.jpg">
+<meta property="og:image" content="assets/images/ui/previsualizacion.jpg">
 
-<link rel="apple-touch-icon" href="https://i.postimg.cc/QMCFv1X0/icono.png">
-<link rel="icon" href="https://i.postimg.cc/QMCFv1X0/icono.png">
+<link rel="apple-touch-icon" href="assets/images/ui/icono.png">
+<link rel="icon" href="assets/images/ui/icono.png">
 <style>
     /* ==========================
-       ESTILOS v1.0 - VERTICAL FINAL
+       ESTILOS v1.1.0 - VERTICAL
+       (base v1.0 de DX GAMES, pulida)
     ========================== */
-    body { 
-        display:flex; 
-        justify-content:center; 
-        align-items:center; 
-        height:100vh; 
-        width: 100vw;
-        margin:0; 
-        background: #000;
-        font-family:'Courier New', monospace; 
-        user-select:none; 
-        overflow:hidden; 
-        flex-direction:column; 
+    body {
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+        width:100vw;
+        margin:0;
+        background:#000;
+        font-family:'Courier New', monospace;
+        user-select:none;
+        -webkit-user-select:none;
+        -webkit-tap-highlight-color:transparent;
+        overflow:hidden;
+        flex-direction:column;
+        touch-action:manipulation;
     }
 
-    .game-container { 
-        width:100%; 
-        height:100%; 
-        position:relative; 
-        border:none; 
-        box-shadow:none; 
-        overflow:hidden; 
-        cursor:pointer; 
+    .game-container {
+        width:100%;
+        height:100%;
+        position:relative;
+        overflow:hidden;
+        cursor:pointer;
     }
-    
+    /* Destello al dar la señal de desenfundar */
+    .game-container.signal-flash { animation:signalflash .18s ease-out; }
+    @keyframes signalflash { 0%{filter:brightness(1.9);} 100%{filter:brightness(1);} }
+
     .pixel-text { color:#ffcc00; text-shadow:2px 2px 0 #8c5d3f,4px 4px 0 #331a1a; font-weight:bold; line-height:1.2; padding:5px; text-transform:uppercase; }
 
-    #img-background { 
-        position:absolute; 
-        width:100%; 
-        height:100%; 
-        top:0; 
-        left:0; 
-        background-image:url('https://i.postimg.cc/d3mTjw6Z/escenario.png'); 
-        background-size:cover; 
-        background-position:center bottom; 
-        z-index:1; 
+    #img-background {
+        position:absolute; width:100%; height:100%; top:0; left:0;
+        background-image:url('assets/images/ui/escenario.jpg');
+        background-size:cover; background-position:center bottom; z-index:1; image-rendering:pixelated;
     }
 
-    #title { 
-        position:absolute; 
-        top:5%; 
-        left:50%; 
-        transform:translateX(-50%); 
-        width:90%; 
-        max-width: 600px;
-        height:15vh; 
-        background-image:url('https://i.postimg.cc/1XcNrsBN/título.png'); 
-        background-size:contain; 
-        background-repeat:no-repeat; 
-        background-position:center top; 
-        z-index:20; 
+    #title {
+        position:absolute; top:3%; left:50%; transform:translateX(-50%);
+        width:90%; max-width:480px; height:26vh;
+        background-image:url('assets/images/ui/titulo.png');
+        background-size:contain; background-repeat:no-repeat; background-position:center top;
+        z-index:20; pointer-events:none; image-rendering:pixelated;
     }
 
-    .character { 
-        position:absolute; 
-        bottom:15%; 
-        width:25vw; 
-        height:25vh; 
-        max-width: 140px; 
-        max-height: 210px;
-        background-size:contain; 
-        background-repeat:no-repeat; 
-        background-position:center bottom; 
-        transition:background-image .05s, opacity .3s, filter .1s; 
-        z-index:5; 
+    .character {
+        position:absolute; bottom:13%; width:32vw; height:34vh;
+        max-width:190px; max-height:280px;
+        background-size:contain; background-repeat:no-repeat; background-position:center bottom;
+        transition:opacity .3s, filter .15s, transform .45s ease-in;
+        z-index:5; pointer-events:none; image-rendering:pixelated;
     }
+    #player-cowboy { left:4%;  background-image:url('assets/images/sprites/vaquero-desarmado.png'); }
+    #enemy-cowboy  { right:4%; background-image:url('assets/images/sprites/forajido-desarmado.png'); }
 
-    #player-cowboy { left:5%; background-image:url('https://i.postimg.cc/MHD8YFQH/vaquerodesarmado.png'); }
-    #enemy-cowboy  { right:5%; background-image:url('https://i.postimg.cc/KjNy5HMz/forajidodesarmado.png'); }
+    .armed-player{ background-image:url('assets/images/sprites/vaquero-armado.png') !important; }
+    .armed-enemy { background-image:url('assets/images/sprites/forajido-armado.png') !important; }
+    .dead-player { background-image:url('assets/images/sprites/vaquero-muerto.png') !important; filter:grayscale(70%); transform:translateY(4vh); }
+    .dead-enemy  { background-image:url('assets/images/sprites/forajido-muerto.png') !important; filter:grayscale(70%); transform:translateY(4vh); }
 
-    .armed-player{ background-image:url('https://i.postimg.cc/FzZQxBLK/vaqueroarmado.png') !important; }
-    .armed-enemy{ background-image:url('https://i.postimg.cc/BbgGCVKX/forajidoarmado.png') !important; }
-
-    .dead-player{ background-image:url('https://i.postimg.cc/1tz9jPyz/vaqueromuerto.png') !important; opacity:1; filter:grayscale(100%); }
-    .dead-enemy{ background-image:url('https://i.postimg.cc/HWRpBfRX/forajidomuerto.png') !important; opacity:1; filter:grayscale(100%); }
-
-    @keyframes flash { 0%{filter:brightness(1);} 50%{filter:brightness(1.5);} 100%{filter:brightness(1);} }
+    @keyframes flash { 0%{filter:brightness(1);} 50%{filter:brightness(1.6);} 100%{filter:brightness(1);} }
     .shooting{ animation:flash .15s ease-out; }
 
-    #message-area{ position:absolute; top:45%; left:50%; transform:translate(-50%,-50%); text-align:center; z-index:15; width:90%; pointer-events:none; }
-    
-    #countdown{ font-size:12vw; color:#fff; text-shadow:4px 4px 0 #c95c46; margin-bottom:20px; } 
-    #result-message{ margin-top:20px; font-size:6vw; font-weight:bold; color:#ffcc00; display:none; background:rgba(0,0,0,0.7); padding:10px; border:2px solid #c95c46; white-space:pre-wrap; text-shadow:2px 2px 0 black; width: 80%; margin-left: auto; margin-right: auto; border-radius: 10px;}
+    /* Marcador de la partida */
+    #hud {
+        position:absolute; top:0; left:0; width:100%; z-index:25;
+        display:none; justify-content:space-between; align-items:flex-start;
+        padding:8px 12px; box-sizing:border-box; pointer-events:none;
+        font-weight:bold; color:#fff; text-shadow:2px 2px 0 #331a1a; font-size:15px;
+    }
+    #hud .hud-box { background:rgba(0,0,0,.55); border:2px solid #c28b55; border-radius:8px; padding:4px 10px; text-align:center; }
+    #hud-score { font-size:22px; color:#ffcc00; }
+    #hud-sub { font-size:12px; color:#ffe9a8; }
 
-    #menu-container{ 
-        position:absolute; 
-        top:50%; 
-        left:50%; 
-        transform:translate(-50%,-50%); 
-        z-index:30; 
-        text-align:center; 
-        background:rgba(0,0,0,0.85); 
-        padding:20px; 
-        border:4px solid #c28b55; 
-        display:none; 
-        width: 80%; 
-        max-width: 400px;
-        border-radius: 10px;
+    #message-area{ position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); text-align:center; z-index:15; width:94%; pointer-events:none; }
+    #countdown{ font-size:min(13vw,84px); color:#fff; text-shadow:4px 4px 0 #c95c46; margin-bottom:14px; }
+    #countdown.waiting{ animation:waitpulse 1s ease-in-out infinite; }
+    @keyframes waitpulse { 0%,100%{opacity:.55;} 50%{opacity:1;} }
+    #countdown.draw{ color:#ffcc00; text-shadow:4px 4px 0 #a00, 0 0 26px rgba(255,204,0,.85); }
+    #result-message{ margin-top:14px; font-size:min(6vw,30px); font-weight:bold; color:#ffcc00; display:none; background:rgba(0,0,0,.78); padding:12px; border:2px solid #c95c46; white-space:pre-wrap; text-shadow:2px 2px 0 black; width:82%; max-width:460px; margin-left:auto; margin-right:auto; border-radius:10px; }
+    #tap-hint{ margin-top:10px; font-size:15px; color:#fff; display:none; text-shadow:2px 2px 0 #331a1a; animation:waitpulse 1.1s ease-in-out infinite; }
+
+    #menu-container{
+        position:absolute; top:54%; left:50%; transform:translate(-50%,-50%);
+        z-index:30; text-align:center; background:rgba(0,0,0,.87);
+        padding:18px; border:4px solid #c28b55; display:none;
+        width:82%; max-width:400px; border-radius:10px; max-height:62vh; overflow-y:auto;
     }
     .menu-header{ font-size:24px; margin-bottom:12px; color:#ffcc00; }
-    .menu-option{ font-size:20px; margin:15px 0; cursor:pointer; color:#fff; padding:10px; border-radius:6px; border: 1px solid rgba(255,255,255,0.1); }
-    .menu-option:hover{ background:rgba(255,204,0,0.1); color:#ffcc00; border-color: #ffcc00; }
-
-    .disabled { color:#777; cursor:default; border-color: transparent; } 
-    .active-difficulty{ color:#79c946 !important; text-shadow:3px 3px 0 #4c7a28 !important; border-color: #79c946 !important; }
-    .active-toggle { color: #ffcc00 !important; text-shadow: 2px 2px 0 #8c5d3f !important; }
-    .back-button{ margin-top:15px; font-size:18px; color:#fff; cursor:pointer; opacity:.9; padding: 10px;}
+    .menu-option{ font-size:20px; margin:12px 0; cursor:pointer; color:#fff; padding:10px; border-radius:6px; border:1px solid rgba(255,255,255,.12); }
+    .menu-option:hover{ background:rgba(255,204,0,.1); color:#ffcc00; border-color:#ffcc00; }
+    .menu-info{ font-size:17px; margin:10px 0; color:#ffe9a8; padding:6px; }
+    .disabled { color:#777 !important; cursor:default; }
+    .active-difficulty{ color:#79c946 !important; text-shadow:3px 3px 0 #4c7a28 !important; border-color:#79c946 !important; }
+    .active-toggle { color:#ffcc00 !important; text-shadow:2px 2px 0 #8c5d3f !important; }
+    .back-button{ margin-top:14px; font-size:18px; color:#fff; cursor:pointer; opacity:.9; padding:10px; }
 </style>
 </head>
 
@@ -131,12 +120,19 @@
     <div id="img-background"></div>
     <div id="title"></div>
 
+    <div id="hud">
+        <div class="hud-box" id="hud-you">TÚ 0</div>
+        <div class="hud-box"><div id="hud-score">0 — 0</div><div id="hud-sub"></div></div>
+        <div class="hud-box" id="hud-enemy">0 FORAJIDO</div>
+    </div>
+
     <div class="character" id="player-cowboy"></div>
     <div class="character" id="enemy-cowboy"></div>
 
     <div id="message-area">
         <div id="countdown" class="pixel-text">TOCA PARA JUGAR</div>
         <div id="result-message" class="pixel-text"></div>
+        <div id="tap-hint"></div>
     </div>
 
     <div id="menu-container">
@@ -147,297 +143,501 @@
 </div>
 
 <script>
-/* ==========================
-        ESTADO GLOBAL
-========================== */
+/* ============================================================
+   DUST & DRAW v1.1.0 — DX GAMES
+   Duelo de reflejos: espera la señal y desenfunda primero.
+   v1.1.0: espera aleatoria (sin cuenta predecible), partida
+   al mejor de 5, marcador, récord de reacción por dificultad,
+   forajido que acelera por ronda, música western 8-bit,
+   sonidos de disparo, vibración, ES/EN, assets locales.
+============================================================ */
+"use strict";
 
-const gameContainer = document.getElementById("game-container");
+/* ---------- DOM ---------- */
+const gameContainer  = document.getElementById("game-container");
 const countdownDisplay = document.getElementById("countdown");
-const resultMessage = document.getElementById("result-message");
-const playerCowboy = document.getElementById("player-cowboy");
-const enemyCowboy = document.getElementById("enemy-cowboy");
-const menuContainer = document.getElementById("menu-container");
-const menuHeader = document.getElementById("menu-header");
-const menuContent = document.getElementById("menu-content");
-const menuBack = document.getElementById("menu-back");
-const title = document.getElementById("title");
+const resultMessage  = document.getElementById("result-message");
+const tapHint        = document.getElementById("tap-hint");
+const playerCowboy   = document.getElementById("player-cowboy");
+const enemyCowboy    = document.getElementById("enemy-cowboy");
+const menuContainer  = document.getElementById("menu-container");
+const menuHeader     = document.getElementById("menu-header");
+const menuContent    = document.getElementById("menu-content");
+const menuBack       = document.getElementById("menu-back");
+const titleEl        = document.getElementById("title");
+const hudEl          = document.getElementById("hud");
+const hudYou         = document.getElementById("hud-you");
+const hudEnemy       = document.getElementById("hud-enemy");
+const hudScore       = document.getElementById("hud-score");
+const hudSub         = document.getElementById("hud-sub");
 
-let gameState = "TITLE";
-let isCountingDown = false;
-let isDrawTime = false;
+/* ---------- Precarga de sprites (armado/muerto sin parpadeo) ---------- */
+["assets/images/ui/escenario.jpg","assets/images/ui/titulo.png",
+ "assets/images/sprites/vaquero-desarmado.png","assets/images/sprites/forajido-desarmado.png",
+ "assets/images/sprites/vaquero-armado.png","assets/images/sprites/forajido-armado.png",
+ "assets/images/sprites/vaquero-muerto.png","assets/images/sprites/forajido-muerto.png"
+].forEach(function(src){ const i = new Image(); i.src = src; });
 
-let playerShotTime = 0;
-let enemyShotTime = 0;
-let drawStartTime = 0;
+/* ---------- Almacenamiento (claves propias + migración v1.0) ---------- */
+function storeGet(key, legacyKey) {
+    let v = null;
+    try { v = localStorage.getItem("dustdraw_" + key); } catch(e) {}
+    if (v === null && legacyKey) { try { v = localStorage.getItem(legacyKey); } catch(e) {} }
+    return v;
+}
+function storeSet(key, value) { try { localStorage.setItem("dustdraw_" + key, String(value)); } catch(e) {} }
 
-let countdownTimer;
-let drawTimeout;
-
-/* ==========================
-        DIFICULTADES
-========================== */
-const DIFFICULTY_MODIFIERS = {
-    EASY: { min: 800, max: 2000 },
-    NORMAL: { min: 500, max: 1000 },
-    HARD: { min: 100, max: 500 },
-    IMPOSSIBLE: { min: 60, max: 200 }
+/* ---------- Idioma ---------- */
+let lang = storeGet("lang") === "en" ? "en" : "es";
+const T = {
+  es: {
+    tapToPlay:"TOCA PARA JUGAR", mainMenu:"MENÚ PRINCIPAL", play:"JUGAR", settings:"AJUSTES",
+    records:"RÉCORDS", about:"ACERCA DEL JUEGO", back:"← Volver", vsCpu:"VS CPU",
+    difficulty:"DIFICULTAD", easy:"FÁCIL", normal:"NORMAL", hard:"DIFÍCIL", impossible:"IMPOSIBLE",
+    fullscreen:"PANTALLA COMPLETA (navegador)", sound:"SONIDO", music:"MÚSICA", language:"IDIOMA",
+    on:"ACTIVADO", off:"DESACTIVADO", onF:"ACTIVADA", offF:"DESACTIVADA",
+    createdBy:"CREADO POR DX GAMES", version:"Versión: v1.1.0", thanks:"¡GRACIAS POR JUGAR!",
+    howTo:"Espera la señal ¡DESENFUNDA! y toca para disparar. Si disparas antes, pierdes la ronda. Gana la partida quien llegue a 3 rondas.",
+    you:"TÚ", outlaw:"FORAJIDO", round:"Ronda", best:"Récord",
+    ready:"¡PREPARADOS…!", draw:"¡DESENFUNDA!", paused:"PAUSA",
+    tapContinue:"Toca para seguir", tapNextRound:"Toca para la siguiente ronda", tapMenu:"Toca para volver al menú",
+    early:"¡FUEGO ANTICIPADO!", earlySub:"Disparaste antes de la señal.",
+    winRound:"¡GANASTE LA RONDA!", loseRound:"¡PERDISTE LA RONDA!", tie:"¡EMPATE!",
+    both:"Ambos", newRecord:"★ ¡NUEVO RÉCORD! ★", faster:"El forajido está acelerando…",
+    winMatch:"🏆 ¡GANASTE LA PARTIDA! 🏆", loseMatch:"💀 PERDISTE LA PARTIDA 💀",
+    fastestCowboy:"Eres el vaquero más rápido del Oeste.",
+    outlawWins:"El forajido se queda con el pueblo… por ahora.",
+    noRecord:"Sin récord aún", matchesWon:"Partidas ganadas", roundsWon:"Rondas ganadas",
+    bestReaction:"Mejor reacción"
+  },
+  en: {
+    tapToPlay:"TAP TO PLAY", mainMenu:"MAIN MENU", play:"PLAY", settings:"SETTINGS",
+    records:"RECORDS", about:"ABOUT", back:"← Back", vsCpu:"VS CPU",
+    difficulty:"DIFFICULTY", easy:"EASY", normal:"NORMAL", hard:"HARD", impossible:"IMPOSSIBLE",
+    fullscreen:"FULLSCREEN (browser)", sound:"SOUND", music:"MUSIC", language:"LANGUAGE",
+    on:"ON", off:"OFF", onF:"ON", offF:"OFF",
+    createdBy:"CREATED BY DX GAMES", version:"Version: v1.1.0", thanks:"THANKS FOR PLAYING!",
+    howTo:"Wait for the DRAW! signal and tap to shoot. Shoot early and you lose the round. First to 3 rounds wins the match.",
+    you:"YOU", outlaw:"OUTLAW", round:"Round", best:"Best",
+    ready:"READY…!", draw:"DRAW!", paused:"PAUSED",
+    tapContinue:"Tap to continue", tapNextRound:"Tap for the next round", tapMenu:"Tap to return to menu",
+    early:"TOO SOON!", earlySub:"You shot before the signal.",
+    winRound:"YOU WIN THE ROUND!", loseRound:"YOU LOSE THE ROUND!", tie:"TIE!",
+    both:"Both", newRecord:"★ NEW RECORD! ★", faster:"The outlaw is getting faster…",
+    winMatch:"🏆 YOU WIN THE MATCH! 🏆", loseMatch:"💀 YOU LOSE THE MATCH 💀",
+    fastestCowboy:"You are the fastest cowboy in the West.",
+    outlawWins:"The outlaw keeps the town… for now.",
+    noRecord:"No record yet", matchesWon:"Matches won", roundsWon:"Rounds won",
+    bestReaction:"Best reaction"
+  }
 };
+function t(key) { return T[lang][key]; }
 
-let savedDiff = localStorage.getItem("dx_difficulty");
+/* ---------- Dificultades ----------
+   Reacción del forajido en ms. v1.0: Fácil 800-2000,
+   Imposible 60-200 (inhumano). v1.1.0 rebalanceado a
+   reflejos humanos reales (~200-350 ms un buen jugador). */
+const DIFFICULTY_MODIFIERS = {
+    EASY:       { min: 480, max: 950 },
+    NORMAL:     { min: 340, max: 680 },
+    HARD:       { min: 250, max: 470 },
+    IMPOSSIBLE: { min: 185, max: 330 }
+};
+const DIFF_ORDER = ["EASY","NORMAL","HARD","IMPOSSIBLE"];
+let savedDiff = storeGet("difficulty", "dx_difficulty");
 let currentDifficulty = DIFFICULTY_MODIFIERS[savedDiff] ? savedDiff : "EASY";
 
-/* ==========================
-          AUDIO & FULLSCREEN
-========================== */
-let isSoundEnabled = (localStorage.getItem("dx_sound") === "false" ? false : true); 
-let isMusicEnabled = (localStorage.getItem("dx_music") === "false" ? false : true); 
-let audioCtx = null;
+const WINS_NEEDED = 3;            // partida al mejor de 5
+const WAIT_MIN = 1400, WAIT_MAX = 4200;  // espera aleatoria hasta la señal
+const TIE_MS = 10;                // empate si disparan casi a la vez
+
+/* ---------- Estado ---------- */
+let gameState = "TITLE"; // TITLE | MENU | WAIT | DRAW | ROUND_END | MATCH_END | PAUSED
+let roundToken = 0;      // invalida callbacks de rondas viejas
+let timers = [];
+let playerScore = 0, enemyScore = 0, roundNumber = 0;
+let playerShotTime = 0, enemyShotTime = 0, drawStartTime = 0;
+let roundEndAt = 0;      // anti-toque accidental tras el resultado
+
+function later(fn, ms) {
+    const token = roundToken;
+    const id = setTimeout(function(){ if (token === roundToken) fn(); }, ms);
+    timers.push(id);
+    return id;
+}
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+/* ---------- Récords ---------- */
+function getBest(diff) {
+    const v = parseInt(storeGet("best_" + diff), 10);
+    return (v > 0) ? v : 0;
+}
+function getStat(key) { const v = parseInt(storeGet(key), 10); return (v > 0) ? v : 0; }
+
+/* ---------- Audio: SFX 8-bit + música western generada ---------- */
+let isSoundEnabled = storeGet("sound", "dx_sound") !== "false";
+let isMusicEnabled = storeGet("music", "dx_music") !== "false";
+let audioCtx = null, musicGain = null, musicTimer = null, musicStep = 0;
 
 function ensureAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 0.05;
+        musicGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume();
+    return audioCtx;
 }
-
-function playBeep(duration=0.07, freq=900) {
-    if (!isSoundEnabled) return; 
-    try {
-        ensureAudio();
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = "square";
-        o.frequency.value = freq;
-        g.gain.value = 0.06;
-        o.connect(g);
-        g.connect(audioCtx.destination);
-        o.start();
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        setTimeout(()=>{ try{o.stop();}catch(e){} }, duration * 1000 + 20);
-    } catch(e){}
+function tone(freq, dur, type, vol, when, dest) {
+    if (!ensureAudio()) return;
+    const t0 = audioCtx.currentTime + (when || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "square"; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(vol || 0.05, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(dest || audioCtx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
 }
+function playBeep(dur, freq) { if (isSoundEnabled) tone(freq || 900, dur || 0.07, "square", 0.05); }
+function playSignal() { if (!isSoundEnabled) return; tone(1318, 0.09, "square", 0.07); tone(1760, 0.14, "square", 0.07, 0.07); }
+function playEarly()  { if (!isSoundEnabled) return; tone(220, 0.22, "sawtooth", 0.06); tone(165, 0.3, "sawtooth", 0.06, 0.1); }
+function playJingle(win) {
+    if (!isSoundEnabled) return;
+    const notes = win ? [523, 659, 784, 1046] : [392, 330, 262, 196];
+    notes.forEach(function(f, i){ tone(f, 0.16, "square", 0.055, i * 0.13); });
+}
+function playShot() {
+    if (!isSoundEnabled || !ensureAudio()) return;
+    // Estampido: ruido blanco con caída + golpe grave
+    const dur = 0.22, rate = audioCtx.sampleRate;
+    const buf = audioCtx.createBuffer(1, Math.floor(rate * dur), rate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2.2);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const filter = audioCtx.createBiquadFilter(); filter.type = "lowpass";
+    filter.frequency.setValueAtTime(3200, audioCtx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + dur);
+    const g = audioCtx.createGain(); g.gain.value = 0.5;
+    src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+    src.start();
+    tone(140, 0.18, "sine", 0.22);
+}
+/* Melodía western menor en bucle (corcheas). 0 = silencio. */
+const MELODY = [440,0,523,440, 392,0,330,0, 440,0,523,587, 659,0,587,523,
+                440,0,523,440, 392,0,330,294, 330,0,0,0,     0,0,0,0];
+const BASS   = [110,0,0,165, 98,0,0,147, 110,0,0,165, 131,0,0,196,
+                110,0,0,165, 98,0,0,147, 110,0,0,165, 110,0,0,0];
+function musicTick() {
+    if (!isMusicEnabled || !audioCtx) return;
+    const m = MELODY[musicStep % MELODY.length];
+    const b = BASS[musicStep % BASS.length];
+    if (m) tone(m, 0.16, "square", 0.5, 0, musicGain);
+    if (b) tone(b, 0.2, "triangle", 0.8, 0, musicGain);
+    musicStep++;
+}
+function startMusic() {
+    if (!isMusicEnabled || musicTimer) return;
+    if (!ensureAudio()) return;
+    musicTimer = setInterval(musicTick, 215);
+}
+function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+function duckMusic(duck) { // baja la música durante la tensión del duelo
+    if (musicGain) musicGain.gain.value = duck ? 0.012 : 0.05;
+}
+function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e) {} }
 
 function toggleFullScreen(e) {
     if (e) e.stopPropagation();
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(err => console.log(err));
-    } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-    }
+    try {
+        if (!document.fullscreenElement) {
+            const p = document.documentElement.requestFullscreen();
+            if (p && p.catch) p.catch(function(){});
+        } else if (document.exitFullscreen) document.exitFullscreen();
+    } catch(err) {}
 }
 
-/* ==========================
-            MENÚS
-========================== */
-menuBack.addEventListener("click", () => showMainMenu());
+/* ---------- Menús ---------- */
+menuBack.addEventListener("click", function(e){ e.stopPropagation(); showMainMenu(); });
 
-function showMenu(titleText, html, showBack=true) {
+function showMenu(titleText, html, showBack) {
+    roundToken++; clearTimers();
+    gameState = "MENU";
     menuHeader.textContent = titleText;
     menuContent.innerHTML = html;
     menuContainer.style.display = "block";
-    menuBack.style.display = showBack ? "block" : "none";
+    menuBack.style.display = (showBack === false) ? "none" : "block";
+    menuBack.textContent = t("back");
     countdownDisplay.style.display = "none";
     resultMessage.style.display = "none";
-    title.style.display = "block";
-    gameState = "MENU";
+    tapHint.style.display = "none";
+    hudEl.style.display = "none";
+    titleEl.style.display = "block";
+    resetCharacters();
+    duckMusic(false);
 }
-
 function hideMenu() {
     menuContainer.style.display = "none";
-    title.style.display = "none";
+    titleEl.style.display = "none";
 }
-
 function showMainMenu() {
-    showMenu("MENÚ PRINCIPAL", `
-        <div class="menu-option" onclick="showPlayMenu(event)">JUGAR</div>
-        <div class="menu-option" onclick="showSettingsMenu(event)">AJUSTES</div>
-        <div class="menu-option" onclick="showAbout(event)">ACERCA DEL JUEGO</div>
-    `, false);
+    showMenu(t("mainMenu"),
+        '<div class="menu-option" onclick="showPlayMenu(event)">' + t("play") + '</div>' +
+        '<div class="menu-option" onclick="showRecords(event)">' + t("records") + '</div>' +
+        '<div class="menu-option" onclick="showSettingsMenu(event)">' + t("settings") + '</div>' +
+        '<div class="menu-option" onclick="showAbout(event)">' + t("about") + '</div>', false);
 }
-
 function showPlayMenu(e) {
-    e.stopPropagation();
-    showMenu("JUGAR", `
-        <div class="menu-option" onclick="showDifficultyMenu(event)">VS CPU</div>
-        <div class="menu-option disabled">1 VS 1</div>
-    `);
+    if (e) e.stopPropagation();
+    showMenu(t("play"),
+        '<div class="menu-option" onclick="showDifficultyMenu(event)">' + t("vsCpu") + '</div>' +
+        '<div class="menu-option disabled">1 VS 1</div>');
 }
-
 function showSettingsMenu(e) {
-    e.stopPropagation();
-    const soundState = isSoundEnabled ? "ACTIVADO" : "DESACTIVADO";
-    const musicState = isMusicEnabled ? "ACTIVADA" : "DESACTIVADA";
-
-    showMenu("AJUSTES", `
-        <div class="menu-option" onclick="toggleFullScreen(event)">PANTALLA COMPLETA (navegador)</div>
-        <div class="menu-option ${isSoundEnabled ? 'active-toggle' : ''}"
-             onclick="toggleSetting(event, 'sound')">SONIDO: ${soundState}</div>
-        <div class="menu-option ${isMusicEnabled ? 'active-toggle' : ''} disabled"
-             onclick="return false;">MÚSICA: ${musicState}</div>
-    `);
+    if (e) e.stopPropagation();
+    showMenu(t("settings"),
+        '<div class="menu-option" onclick="toggleFullScreen(event)">' + t("fullscreen") + '</div>' +
+        '<div class="menu-option ' + (isSoundEnabled ? "active-toggle" : "") +
+            '" onclick="toggleSetting(event,\'sound\')">' + t("sound") + ": " + (isSoundEnabled ? t("on") : t("off")) + '</div>' +
+        '<div class="menu-option ' + (isMusicEnabled ? "active-toggle" : "") +
+            '" onclick="toggleSetting(event,\'music\')">' + t("music") + ": " + (isMusicEnabled ? t("onF") : t("offF")) + '</div>' +
+        '<div class="menu-option" onclick="toggleSetting(event,\'lang\')">' + t("language") + ": " +
+            (lang === "es" ? "ESPAÑOL" : "ENGLISH") + '</div>');
 }
-
 function toggleSetting(e, type) {
-    e.stopPropagation();
-    if (type === 'sound') {
+    if (e) e.stopPropagation();
+    if (type === "sound") {
         isSoundEnabled = !isSoundEnabled;
-        localStorage.setItem("dx_sound", isSoundEnabled);
-        playBeep(0.04, isSoundEnabled ? 1300 : 300); 
-    } 
-    showSettingsMenu({stopPropagation:()=>{}});
+        storeSet("sound", isSoundEnabled);
+        playBeep(0.05, isSoundEnabled ? 1300 : 300);
+    } else if (type === "music") {
+        isMusicEnabled = !isMusicEnabled;
+        storeSet("music", isMusicEnabled);
+        if (isMusicEnabled) startMusic(); else stopMusic();
+    } else if (type === "lang") {
+        lang = (lang === "es") ? "en" : "es";
+        storeSet("lang", lang);
+        document.documentElement.lang = lang;
+    }
+    showSettingsMenu(null);
 }
-
 function showDifficultyMenu(e) {
-    e.stopPropagation();
-    const opt = (key,label) =>
-        `<div class="menu-option ${currentDifficulty===key?'active-difficulty':''}"
-             onclick="selectDifficulty(event,'${key}', true)">${label}</div>`;
-
-    showMenu("DIFICULTAD",
-        opt("EASY","FÁCIL") + opt("NORMAL","NORMAL") + opt("HARD","DIFÍCIL") + opt("IMPOSSIBLE","IMPOSIBLE"),
-    );
+    if (e) e.stopPropagation();
+    const labels = { EASY:t("easy"), NORMAL:t("normal"), HARD:t("hard"), IMPOSSIBLE:t("impossible") };
+    let html = "";
+    DIFF_ORDER.forEach(function(key){
+        const best = getBest(key);
+        html += '<div class="menu-option ' + (currentDifficulty === key ? "active-difficulty" : "") +
+            '" onclick="selectDifficulty(event,\'' + key + '\')">' + labels[key] +
+            (best ? ' <span style="font-size:14px">· ' + t("best") + " " + best + "ms</span>" : "") + '</div>';
+    });
+    showMenu(t("difficulty"), html);
 }
-
+function showRecords(e) {
+    if (e) e.stopPropagation();
+    const labels = { EASY:t("easy"), NORMAL:t("normal"), HARD:t("hard"), IMPOSSIBLE:t("impossible") };
+    let html = '<div class="menu-info">' + t("bestReaction") + "</div>";
+    DIFF_ORDER.forEach(function(key){
+        const best = getBest(key);
+        html += '<div class="menu-info">' + labels[key] + ": " + (best ? best + "ms" : t("noRecord")) + "</div>";
+    });
+    html += '<div class="menu-info">' + t("matchesWon") + ": " + getStat("matches_won") + "</div>";
+    html += '<div class="menu-info">' + t("roundsWon") + ": " + getStat("rounds_won") + "</div>";
+    showMenu(t("records"), html);
+}
 function showAbout(e) {
-    e.stopPropagation();
-    showMenu("ACERCA DEL JUEGO", `
-        <div class="menu-option" style="color:white;">CREADO POR DX GAMES</div>
-        <div class="menu-option" style="color:#ddd;">Versión: v1.0</div>
-        <div class="menu-option" style="color:white;">¡GRACIAS POR JUGAR!</div>
-    `);
+    if (e) e.stopPropagation();
+    showMenu(t("about"),
+        '<div class="menu-info">' + t("createdBy") + '</div>' +
+        '<div class="menu-info">' + t("version") + '</div>' +
+        '<div class="menu-info" style="font-size:15px;line-height:1.5">' + t("howTo") + '</div>' +
+        '<div class="menu-info">' + t("thanks") + '</div>');
 }
-
-function selectDifficulty(e, diff, shouldStartGame = false) {
-    e.stopPropagation();
+function selectDifficulty(e, diff) {
+    if (e) e.stopPropagation();
     currentDifficulty = diff;
-    localStorage.setItem("dx_difficulty", diff);
-    if (shouldStartGame) startGame(e);
-    else showDifficultyMenu({stopPropagation:()=>{}}); 
+    storeSet("difficulty", diff);
+    startMatch();
 }
 
-/* ==========================
-        GAMEPLAY
-========================== */
+/* ---------- Partida y rondas ---------- */
 function resetCharacters() {
     playerCowboy.className = "character";
     enemyCowboy.className = "character";
 }
-
-function startGame(e) { 
-    if(e) e.stopPropagation();
-    gameState = "ACTIVE";
+function updateHud() {
+    hudYou.textContent = t("you") + " " + playerScore;
+    hudEnemy.textContent = enemyScore + " " + t("outlaw");
+    hudScore.textContent = playerScore + " — " + enemyScore;
+    const best = getBest(currentDifficulty);
+    hudSub.textContent = t("round") + " " + Math.max(roundNumber, 1) +
+        (best ? " · " + t("best") + " " + best + "ms" : "");
+}
+function startMatch() {
+    playerScore = 0; enemyScore = 0; roundNumber = 0;
     hideMenu();
+    hudEl.style.display = "flex";
+    startRound();
+}
+function startRound() {
+    roundToken++; clearTimers();
+    roundNumber++;
+    playerShotTime = 0; enemyShotTime = 0;
     resetCharacters();
-
-    playerShotTime = 0;
-    enemyShotTime = 0;
-
-    countdownDisplay.textContent = "¡PREPARADOS!";
+    updateHud();
+    resultMessage.style.display = "none";
+    tapHint.style.display = "none";
     countdownDisplay.style.display = "block";
-    isCountingDown = true;
-    isDrawTime = false;
-
-    let count = 3;
-    setTimeout(()=>{
-        countdownDisplay.textContent = count;
-        countdownTimer = setInterval(()=>{
-            count--;
-            playBeep(0.07, count > 0 ? 900 : 1500); 
-            if (count > 0) countdownDisplay.textContent = count;
-            else {
-                clearInterval(countdownTimer);
-                countdownDisplay.textContent = "¡DISPARA!";
-                startDrawPhase();
-            }
-        }, 1000);
-    }, 800);
+    countdownDisplay.className = "pixel-text waiting";
+    countdownDisplay.textContent = t("ready");
+    gameState = "WAIT";
+    duckMusic(true);
+    // Espera ALEATORIA: no se puede anticipar como la cuenta 3-2-1 de v1.0
+    const wait = WAIT_MIN + Math.random() * (WAIT_MAX - WAIT_MIN);
+    later(giveSignal, wait);
 }
-
-function startDrawPhase() {
-    isCountingDown = false;
-    isDrawTime = true;
-    setTimeout(()=>{
-        drawStartTime = Date.now();
-        const mod = DIFFICULTY_MODIFIERS[currentDifficulty];
-        const reaction = Math.random() * (mod.max - mod.min) + mod.min;
-        drawTimeout = setTimeout(()=>{
-            if (isDrawTime && enemyShotTime === 0) enemyShoot();
-        }, reaction);
-    }, 60);
+function giveSignal() {
+    if (gameState !== "WAIT") return;
+    gameState = "DRAW";
+    drawStartTime = performance.now();
+    countdownDisplay.className = "pixel-text draw";
+    countdownDisplay.textContent = t("draw");
+    gameContainer.classList.add("signal-flash");
+    later(function(){ gameContainer.classList.remove("signal-flash"); }, 200);
+    playSignal();
+    // El forajido acelera un 5% por ronda (máx. -25%): dificultad progresiva
+    const mod = DIFFICULTY_MODIFIERS[currentDifficulty];
+    const factor = Math.max(0.75, 1 - 0.05 * (roundNumber - 1));
+    const reaction = (mod.min + Math.random() * (mod.max - mod.min)) * factor;
+    later(enemyShoot, reaction);
 }
-
 function playerShoot() {
-    if (isCountingDown) {
+    if (gameState === "WAIT") { // fuego anticipado: pierde la ronda
+        roundToken++; clearTimers();
+        enemyScore++;
         playerCowboy.classList.add("dead-player");
-        playBeep(0.05, 280);
-        endGame("¡PERDISTE!\nFUEGO ANTICIPADO!");
+        playEarly(); vibrate(70);
+        finishRound(t("early") + "\n" + t("earlySub"));
         return;
     }
-    if (!isDrawTime || playerShotTime !== 0) return;
-    playerShotTime = Date.now() - drawStartTime;
-    playerCowboy.classList.add("armed-player","shooting");
-    void playerCowboy.offsetHeight;
-    playBeep(0.06, 1100);
-    setTimeout(() => { resolveWinner(); }, 120);
+    if (gameState !== "DRAW" || playerShotTime !== 0) return;
+    playerShotTime = Math.round(performance.now() - drawStartTime);
+    playerCowboy.classList.add("armed-player", "shooting");
+    playShot(); vibrate(30);
+    later(resolveWinner, 140); // ventana para que un disparo casi simultáneo empate
 }
-
 function enemyShoot() {
-    if (!isDrawTime || enemyShotTime !== 0) return;
-    enemyShotTime = Date.now() - drawStartTime;
-    enemyCowboy.classList.add("armed-enemy","shooting");
-    void enemyCowboy.offsetHeight;
-    playBeep(0.05, 700);
-    setTimeout(() => { resolveWinner(); }, 120);
+    if (gameState !== "DRAW" || enemyShotTime !== 0) return;
+    enemyShotTime = Math.round(performance.now() - drawStartTime);
+    enemyCowboy.classList.add("armed-enemy", "shooting");
+    playShot();
+    later(resolveWinner, 140);
 }
-
 function resolveWinner() {
-    if (!isDrawTime) return;
-    isDrawTime = false; 
-    clearTimeout(drawTimeout); 
-    const p = playerShotTime;
-    const e = enemyShotTime;
+    if (gameState !== "DRAW") return;
+    const p = playerShotTime, e = enemyShotTime;
     let msg = "";
-
-    if (p === 0 && e === 0) msg = `¡NADIE DISPARÓ!\nDEMASIADO LENTO.`;
-    else if (p > 0 && e > 0 && Math.abs(p - e) <= 5) {
+    if (p > 0 && e > 0 && Math.abs(p - e) <= TIE_MS) {
         playerCowboy.classList.add("dead-player");
         enemyCowboy.classList.add("dead-enemy");
-        msg = `¡EMPATE!\nAmbos: ${Math.round((p + e) / 2)}ms\n¡NO HAY GANADOR!`;
-    }
-    else if (p > 0 && e > 0) {
-        if (p < e) {
-            enemyCowboy.classList.add("dead-enemy");
-            msg = `¡GANASTE!\nTU: ${p}ms\nFORAJIDO: ${e}ms\n¡MUY RÁPIDO!`;
-        } else {
-            playerCowboy.classList.add("dead-player");
-            msg = `¡PERDISTE!\nFORAJIDO: ${e}ms\nTU: ${p}ms\n¡MUY LENTO!`;
+        playJingle(false); vibrate([60, 40, 60]);
+        msg = t("tie") + "\n" + t("both") + ": " + Math.round((p + e) / 2) + "ms";
+    } else if (p > 0 && (e === 0 || p < e)) {
+        enemyCowboy.classList.add("dead-enemy");
+        playerScore++;
+        storeSet("rounds_won", getStat("rounds_won") + 1);
+        let recordLine = "";
+        const prevBest = getBest(currentDifficulty);
+        if (!prevBest || p < prevBest) {
+            storeSet("best_" + currentDifficulty, p);
+            recordLine = "\n" + t("newRecord");
         }
-    }
-    else if (p > 0 && e === 0) {
-        enemyCowboy.classList.add("dead-enemy");
-        msg = `¡GANASTE!\nTU: ${p}ms\n¡MUY RÁPIDO!`;
-    }
-    else if (e > 0 && p === 0) {
+        playJingle(true); vibrate([40, 30, 80]);
+        msg = t("winRound") + "\n" + t("you") + ": " + p + "ms" +
+              (e > 0 ? "\n" + t("outlaw") + ": " + e + "ms" : "") + recordLine;
+    } else {
         playerCowboy.classList.add("dead-player");
-        msg = `¡PERDISTE!\nFORAJIDO: ${e}ms\n¡MUY LENTO!`;
+        enemyScore++;
+        playJingle(false); vibrate([90, 40, 140]);
+        msg = t("loseRound") + "\n" + t("outlaw") + ": " + e + "ms" +
+              (p > 0 ? "\n" + t("you") + ": " + p + "ms" : "");
     }
-    endGame(msg);
+    if (roundNumber >= 3 && playerScore < WINS_NEEDED && enemyScore < WINS_NEEDED) {
+        msg += "\n" + t("faster");
+    }
+    finishRound(msg);
 }
-
-function endGame(msg) {
-    clearInterval(countdownTimer);
-    clearTimeout(drawTimeout);
-    countdownDisplay.textContent = "FIN DEL DUELO";
+function finishRound(msg) {
+    roundToken++; clearTimers();
+    updateHud();
+    duckMusic(false);
+    countdownDisplay.className = "pixel-text";
+    countdownDisplay.textContent = "";
     resultMessage.textContent = msg;
-    setTimeout(()=> resultMessage.style.display = "block", 800);
-    gameState = "WAITING_RESTART";
+    resultMessage.style.display = "block";
+    roundEndAt = performance.now();
+    if (playerScore >= WINS_NEEDED || enemyScore >= WINS_NEEDED) {
+        gameState = "MATCH_END";
+        const won = playerScore >= WINS_NEEDED;
+        roundEndAt = performance.now() + 1100; // no saltarse el resultado de la partida
+        if (won) storeSet("matches_won", getStat("matches_won") + 1);
+        later(function(){
+            resultMessage.textContent = (won ? t("winMatch") : t("loseMatch")) + "\n" +
+                playerScore + " — " + enemyScore + "\n" + (won ? t("fastestCowboy") : t("outlawWins"));
+            tapHint.textContent = t("tapMenu");
+            tapHint.style.display = "block";
+            roundEndAt = performance.now();
+        }, 1100);
+    } else {
+        gameState = "ROUND_END";
+        tapHint.textContent = t("tapNextRound");
+        tapHint.style.display = "block";
+    }
 }
 
+/* ---------- Entrada ---------- */
 function handleInput() {
+    startMusic(); // el primer gesto desbloquea el audio en móvil
     if (gameState === "TITLE") { showMainMenu(); return; }
-    if (menuContainer.style.display === "block") return;
-    if (isCountingDown || isDrawTime) { playerShoot(); return; }
-    if (gameState === "WAITING_RESTART") { resetCharacters(); showMainMenu(); }
+    if (gameState === "MENU") return;
+    if (gameState === "WAIT" || gameState === "DRAW") { playerShoot(); return; }
+    if (gameState === "PAUSED") { startRoundResume(); return; }
+    if (gameState === "ROUND_END" || gameState === "MATCH_END") {
+        if (performance.now() - roundEndAt < 650) return; // anti-toque accidental
+        if (gameState === "ROUND_END") startRound();
+        else { hudEl.style.display = "none"; showMainMenu(); }
+    }
 }
-gameContainer.addEventListener("click", handleInput);
-countdownDisplay.textContent = "TOCA PARA JUGAR";
+function startRoundResume() { roundNumber--; startRound(); } // repite la ronda anulada
+gameContainer.addEventListener("pointerdown", function(e){ e.preventDefault(); handleInput(); });
+document.addEventListener("keydown", function(e){
+    if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); handleInput(); }
+});
+document.addEventListener("visibilitychange", function(){
+    if (document.hidden && (gameState === "WAIT" || gameState === "DRAW")) {
+        roundToken++; clearTimers();
+        gameState = "PAUSED";
+        countdownDisplay.className = "pixel-text";
+        countdownDisplay.textContent = t("paused");
+        tapHint.textContent = t("tapContinue");
+        tapHint.style.display = "block";
+        duckMusic(false);
+    }
+});
+
+/* ---------- Arranque ---------- */
+document.documentElement.lang = lang;
+countdownDisplay.textContent = t("tapToPlay");
+
+/* Acceso para pruebas automatizadas (no afecta al juego) */
+window.DustDraw = {
+    get state(){ return gameState; },
+    get scores(){ return { player: playerScore, enemy: enemyScore, round: roundNumber }; },
+    get difficulty(){ return currentDifficulty; },
+    get lang(){ return lang; }
+};
 </script>
 </body>
 </html>
