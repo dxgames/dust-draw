@@ -61,19 +61,46 @@
     }
 
     .character {
-        position:absolute; bottom:13%; width:32vw; height:34vh;
-        max-width:190px; max-height:280px;
-        background-size:contain; background-repeat:no-repeat; background-position:center bottom;
+        position:absolute; bottom:12%; width:58vw; height:37vh;
+        max-width:300px; max-height:330px;
+        background-size:contain; background-repeat:no-repeat;
         transition:opacity .3s, filter .15s, transform .45s ease-in;
         z-index:5; pointer-events:none; image-rendering:pixelated;
     }
-    #player-cowboy { left:4%;  background-image:url('assets/images/sprites/vaquero-desarmado.png'); }
-    #enemy-cowboy  { right:4%; background-image:url('assets/images/sprites/forajido-desarmado.png'); }
+    /* Cuerpos pegados a su orilla; al desenfundar, el arma apunta al centro
+       sin que el personaje cambie de tamaño entre poses. */
+    #player-cowboy { left:1%;  background-position:left bottom;  background-image:url('assets/images/sprites/vaquero-desarmado.png'); }
+    #enemy-cowboy  { right:1%; background-position:right bottom; background-image:url('assets/images/sprites/forajido-desarmado.png'); }
 
     .armed-player{ background-image:url('assets/images/sprites/vaquero-armado.png') !important; }
     .armed-enemy { background-image:url('assets/images/sprites/forajido-armado.png') !important; }
-    .dead-player { background-image:url('assets/images/sprites/vaquero-muerto.png') !important; filter:grayscale(70%); transform:translateY(4vh); }
-    .dead-enemy  { background-image:url('assets/images/sprites/forajido-muerto.png') !important; filter:grayscale(70%); transform:translateY(4vh); }
+    .dead-player { background-image:url('assets/images/sprites/vaquero-muerto.png') !important; filter:grayscale(70%); transform:translateY(4vh) scale(1.3); transform-origin:left bottom; }
+    .dead-enemy  { background-image:url('assets/images/sprites/forajido-muerto.png') !important; filter:grayscale(70%); transform:translateY(4vh) scale(1.3); transform-origin:right bottom; }
+
+    /* Planta rodadora: cruza rodando antes de cada duelo */
+    #tumbleweed {
+        position:absolute; bottom:12%; left:-20%; width:15vw; height:15vw;
+        min-width:54px; min-height:54px; max-width:92px; max-height:92px;
+        background-image:url('assets/images/sprites/planta-rodadora.png');
+        background-size:contain; background-repeat:no-repeat; background-position:center bottom;
+        z-index:6; pointer-events:none; image-rendering:pixelated; opacity:0;
+    }
+    #tumbleweed.rolling-right { animation:tumble-right 2.4s linear forwards; }
+    #tumbleweed.rolling-left  { animation:tumble-left  2.4s linear forwards; }
+    @keyframes tumble-right {
+        0%   { left:-20%; opacity:1; transform:translateY(0) rotate(0deg); }
+        25%  { transform:translateY(-1.2vh) rotate(180deg); }
+        50%  { transform:translateY(0) rotate(360deg); }
+        75%  { transform:translateY(-1.2vh) rotate(540deg); }
+        100% { left:105%; opacity:1; transform:translateY(0) rotate(720deg); }
+    }
+    @keyframes tumble-left {
+        0%   { left:105%; opacity:1; transform:translateY(0) rotate(0deg); }
+        25%  { transform:translateY(-1.2vh) rotate(-180deg); }
+        50%  { transform:translateY(0) rotate(-360deg); }
+        75%  { transform:translateY(-1.2vh) rotate(-540deg); }
+        100% { left:-20%; opacity:1; transform:translateY(0) rotate(-720deg); }
+    }
 
     @keyframes flash { 0%{filter:brightness(1);} 50%{filter:brightness(1.6);} 100%{filter:brightness(1);} }
     .shooting{ animation:flash .15s ease-out; }
@@ -128,6 +155,7 @@
 
     <div class="character" id="player-cowboy"></div>
     <div class="character" id="enemy-cowboy"></div>
+    <div id="tumbleweed"></div>
 
     <div id="message-area">
         <div id="countdown" class="pixel-text">TOCA PARA JUGAR</div>
@@ -170,12 +198,14 @@ const hudYou         = document.getElementById("hud-you");
 const hudEnemy       = document.getElementById("hud-enemy");
 const hudScore       = document.getElementById("hud-score");
 const hudSub         = document.getElementById("hud-sub");
+const tumbleweed     = document.getElementById("tumbleweed");
 
 /* ---------- Precarga de sprites (armado/muerto sin parpadeo) ---------- */
 ["assets/images/ui/escenario.jpg","assets/images/ui/titulo.png",
  "assets/images/sprites/vaquero-desarmado.png","assets/images/sprites/forajido-desarmado.png",
  "assets/images/sprites/vaquero-armado.png","assets/images/sprites/forajido-armado.png",
- "assets/images/sprites/vaquero-muerto.png","assets/images/sprites/forajido-muerto.png"
+ "assets/images/sprites/vaquero-muerto.png","assets/images/sprites/forajido-muerto.png",
+ "assets/images/sprites/planta-rodadora.png"
 ].forEach(function(src){ const i = new Image(); i.src = src; });
 
 /* ---------- Almacenamiento (claves propias + migración v1.0) ---------- */
@@ -258,6 +288,7 @@ let timers = [];
 let playerScore = 0, enemyScore = 0, roundNumber = 0;
 let playerShotTime = 0, enemyShotTime = 0, drawStartTime = 0;
 let roundEndAt = 0;      // anti-toque accidental tras el resultado
+let tumbleRolling = false; // la planta cruza antes del duelo; tocar no penaliza
 
 function later(fn, ms) {
     const token = roundToken;
@@ -364,6 +395,8 @@ menuBack.addEventListener("click", function(e){ e.stopPropagation(); showMainMen
 
 function showMenu(titleText, html, showBack) {
     roundToken++; clearTimers();
+    tumbleRolling = false;
+    tumbleweed.classList.remove("rolling-right", "rolling-left");
     gameState = "MENU";
     menuHeader.textContent = titleText;
     menuContent.innerHTML = html;
@@ -494,9 +527,19 @@ function startRound() {
     countdownDisplay.textContent = t("ready");
     gameState = "WAIT";
     duckMusic(true);
-    // Espera ALEATORIA: no se puede anticipar como la cuenta 3-2-1 de v1.0
-    const wait = WAIT_MIN + Math.random() * (WAIT_MAX - WAIT_MIN);
-    later(giveSignal, wait);
+    // Antes del duelo, la planta rodadora cruza la pantalla rodando
+    // (alterna dirección por ronda). Mientras rueda, tocar no penaliza.
+    tumbleRolling = true;
+    tumbleweed.classList.remove("rolling-right", "rolling-left");
+    void tumbleweed.offsetWidth; // reinicia la animación
+    tumbleweed.classList.add(roundNumber % 2 === 1 ? "rolling-right" : "rolling-left");
+    later(function(){
+        tumbleRolling = false;
+        tumbleweed.classList.remove("rolling-right", "rolling-left");
+        // Espera ALEATORIA tras la planta: no se puede anticipar la señal
+        const wait = 700 + Math.random() * 1800;
+        later(giveSignal, wait);
+    }, 2400);
 }
 function giveSignal() {
     if (gameState !== "WAIT") return;
@@ -514,6 +557,7 @@ function giveSignal() {
     later(enemyShoot, reaction);
 }
 function playerShoot() {
+    if (tumbleRolling) return; // aún cruza la planta: el duelo no empieza
     if (gameState === "WAIT") { // fuego anticipado: pierde la ronda
         roundToken++; clearTimers();
         enemyScore++;
@@ -618,6 +662,8 @@ document.addEventListener("keydown", function(e){
 document.addEventListener("visibilitychange", function(){
     if (document.hidden && (gameState === "WAIT" || gameState === "DRAW")) {
         roundToken++; clearTimers();
+        tumbleRolling = false;
+        tumbleweed.classList.remove("rolling-right", "rolling-left");
         gameState = "PAUSED";
         countdownDisplay.className = "pixel-text";
         countdownDisplay.textContent = t("paused");
@@ -636,7 +682,8 @@ window.DustDraw = {
     get state(){ return gameState; },
     get scores(){ return { player: playerScore, enemy: enemyScore, round: roundNumber }; },
     get difficulty(){ return currentDifficulty; },
-    get lang(){ return lang; }
+    get lang(){ return lang; },
+    get tumbleRolling(){ return tumbleRolling; }
 };
 </script>
 </body>
